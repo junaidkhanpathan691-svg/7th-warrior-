@@ -1,166 +1,232 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kids Fun & Study App</title>
-    <!-- Telegram Web App Script -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kids Fun & Study Zone</title>
     <script src="https://telegram.org"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
     <style>
+        * { box-sizing: border-box; font-family: 'Fredoka', sans-serif; }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            margin: 0;
-            padding: 15px;
-            background-color: var(--tg-theme-bg-color, #f0f4f8);
-            color: var(--tg-theme-text-color, #333);
+            margin: 0; padding: 12px;
+            background: linear-gradient(135deg, #FF9A9E 0%, #FECFEF 50%, #A1C4FD 100%);
+            min-height: 100vh; color: #2d3436;
         }
-        .header {
-            text-align: center;
-            background: #ff9800;
-            color: white;
-            padding: 15px;
-            border-radius: 15px;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        /* Top Header & Stars */
+        .top-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: white; padding: 12px 16px; border-radius: 20px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1); margin-bottom: 15px;
         }
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+        .user-info h3 { margin: 0; font-size: 18px; color: #ff4757; }
+        .user-info p { margin: 2px 0 0; font-size: 13px; color: #57606f; }
+        .star-badge {
+            background: #ffeaa7; border: 2px solid #fdcb6e; padding: 6px 14px;
+            border-radius: 50px; font-weight: bold; font-size: 18px; color: #d35400;
+            box-shadow: 0 3px 0 #e1b12c;
         }
-        .tab-btn {
-            flex: 1;
-            padding: 12px;
-            font-size: 16px;
-            font-weight: bold;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            background: #e0e0e0;
-            color: #333;
+
+        /* Navigation Tabs */
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 16px; }
+        .tab {
+            flex: 1; padding: 14px; border: none; border-radius: 18px;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+            background: rgba(255,255,255,0.7); color: #2f3542;
+            box-shadow: 0 4px 0 rgba(0,0,0,0.1); transition: 0.2s;
         }
-        .tab-btn.active {
-            background: #2196F3;
-            color: white;
+        .tab.active {
+            background: #1e90ff; color: white; transform: translateY(-2px);
+            box-shadow: 0 5px 0 #0984e3;
         }
-        .section {
-            display: none;
-        }
-        .section.active {
-            display: block;
-        }
+
+        .content-sec { display: none; animation: fadeIn 0.3s ease; }
+        .content-sec.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        /* Cards */
         .card {
-            background: white;
-            padding: 15px;
-            border-radius: 12px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-            color: #333;
+            background: white; border-radius: 22px; padding: 16px;
+            margin-bottom: 15px; box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            border-bottom: 5px solid #dfe4ea;
         }
-        .btn {
-            background: #4CAF50;
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 8px;
-            font-size: 15px;
-            cursor: pointer;
-            width: 100%;
-            margin-top: 10px;
+        .card h3 { margin: 0 0 8px; font-size: 19px; display: flex; align-items: center; gap: 8px; }
+        .badge {
+            font-size: 11px; padding: 3px 8px; border-radius: 10px;
+            background: #ff6b81; color: white; font-weight: bold;
         }
-        input {
-            width: 90%;
-            padding: 10px;
-            margin-top: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-size: 16px;
+
+        /* Buttons */
+        .action-btn {
+            background: #2ed573; color: white; border: none; width: 100%;
+            padding: 12px; border-radius: 14px; font-size: 16px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 0 #218c74; margin-top: 10px;
         }
+        .action-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #218c74; }
+
+        /* Memory Game Grid */
+        .memory-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+        }
+        .mem-card {
+            background: #ff7f50; height: 65px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 30px; cursor: pointer; box-shadow: 0 4px 0 #e55039;
+            user-select: none; color: transparent; transition: 0.2s;
+        }
+        .mem-card.flipped, .mem-card.matched {
+            background: #fff200; color: #000; box-shadow: 0 4px 0 #fbc531;
+        }
+
+        /* Quiz Options */
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+        .opt-btn {
+            background: #70a1ff; color: white; border: none; padding: 14px;
+            border-radius: 14px; font-size: 18px; font-weight: bold;
+            cursor: pointer; box-shadow: 0 4px 0 #1e90ff;
+        }
+        .opt-btn:active { transform: translateY(3px); }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <h2>🎈 बच्चों की पाठशाला और खेल 🎈</h2>
-        <p id="welcome-msg">स्वागत है!</p>
+    <!-- Header -->
+    <div class="top-bar">
+        <div class="user-info">
+            <h3 id="user-name">🌟 Kids Learning Zone</h3>
+            <p>Play, learn, and earn stars!</p>
+        </div>
+        <div class="star-badge">⭐ <span id="star-count">0</span></div>
     </div>
 
-    <!-- नेविगेशन टैब्स -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('notes')">📚 नोट्स (Notes)</button>
-        <button class="tab-btn" onclick="openTab('games')">🎮 गेम्स (Games)</button>
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <button class="tab active" onclick="switchTab('games', this)">🎮 Fun Games</button>
+        <button class="tab" onclick="switchTab('notes', this)">📚 Study Notes</button>
     </div>
 
-    <!-- नोट्स सेक्शन -->
-    <div id="notes" class="section active">
+    <!-- GAMES SECTION -->
+    <div id="games" class="content-sec active">
+        
+        <!-- Game 1: Animal Memory Match -->
         <div class="card">
-            <h3>🍎 हिंदी वर्णमाला और फल</h3>
-            <p><b>अ</b> - अनार (Pomegranate)<br><b>आ</b> - आम (Mango)<br><b>इ</b> - इमली (Tamarind)</p>
+            <h3>🦁 Animal Memory Match <span class="badge">+10 ⭐</span></h3>
+            <p style="margin:0; font-size:14px; color:#636e72;">Flip the cards and match the same animals!</p>
+            <div class="memory-grid" id="mem-board"></div>
+            <button class="action-btn" style="background:#ffa502; box-shadow:0 4px 0 #e67e22;" onclick="initMemoryGame()">🔄 Restart Game</button>
         </div>
 
+        <!-- Game 2: Quick Math Quiz -->
         <div class="card">
-            <h3>🔢 1 से 5 तक गिनती (Counting)</h3>
-            <p>1 - One (एक)<br>2 - Two (दो)<br>3 - Three (तीन)<br>4 - Four (चार)<br>5 - Five (पाँच)</p>
+            <h3>🚀 Quick Math Quiz <span class="badge">+5 ⭐</span></h3>
+            <div id="quiz-q" style="font-size:26px; font-weight:bold; text-align:center; padding:10px; background:#f1f2f6; border-radius:14px; margin-top:10px;">
+                4 + 5 = ?
+            </div>
+            <div class="options-grid" id="quiz-options"></div>
+            <p id="quiz-msg" style="text-align:center; font-weight:bold; margin:10px 0 0; font-size:16px;"></p>
         </div>
 
-        <div class="card">
-            <h3>📄 पीडीएफ नोट्स डाउनलोड करें</h3>
-            <p>यहाँ आप अपने Google Drive के नोट्स का लिंक डाल सकते हैं।</p>
-            <button class="btn" onclick="window.open('https://google.com', '_blank')">नोट्स खोलें</button>
-        </div>
     </div>
 
-    <!-- गेम्स सेक्शन -->
-    <div id="games" class="section">
+    <!-- NOTES SECTION -->
+    <div id="notes" class="content-sec">
+        
         <div class="card">
-            <h3>➕ गणित का खेल (Math Quiz)</h3>
-            <p id="question" style="font-size: 20px; font-weight: bold;">5 + 3 = ?</p>
-            <input type="number" id="answer" placeholder="अपना जवाब लिखें">
-            <button class="btn" onclick="checkAnswer()">जवाब चेक करें</button>
-            <p id="result" style="font-weight: bold; margin-top: 10px;"></p>
+            <h3>📖 Subject 1: Science Notes <span class="badge">PDF</span></h3>
+            <p style="font-size:14px; color:#57606f;">Easy notes on plants, animals, and human body parts.</p>
+            <!-- Replace the link below with your Google Drive PDF link -->
+            <button class="action-btn" onclick="openNote('https://google.com')">📥 Open / Download Notes</button>
         </div>
+
+        <div class="card">
+            <h3>🧮 Subject 2: Math Formulas <span class="badge">Easy</span></h3>
+            <p style="font-size:14px; color:#57606f;">Multiplication tables (1 to 20), addition, and shapes.</p>
+            <button class="action-btn" style="background:#3742fa; box-shadow:0 4px 0 #2f3542;" onclick="openNote('https://google.com')">📥 View Math Notes</button>
+        </div>
+
+        <div class="card">
+            <h3>🌍 Subject 3: General Knowledge <span class="badge">New</span></h3>
+            <p style="font-size:14px; color:#57606f;">Countries, national symbols, and fun short stories.</p>
+            <button class="action-btn" style="background:#ff4757; box-shadow:0 4px 0 #c0392b;" onclick="openNote('https://google.com')">📥 Open GK Notes</button>
+        </div>
+
     </div>
 
     <script>
-        // Telegram Mini App को इनिशियलाइज़ करना
         let tg = window.Telegram.WebApp;
-        tg.expand(); // ऐप को फुल स्क्रीन में खोलना
-
-        // यूज़र का नाम दिखाना (यदि उपलब्ध हो)
+        tg.expand();
         if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            document.getElementById('welcome-msg').innerText = "नमस्ते, " + tg.initDataUnsafe.user.first_name + "!";
+            document.getElementById('user-name').innerText = "👋 Hello, " + tg.initDataUnsafe.user.first_name + "!";
         }
 
-        // टैब बदलने का फंक्शन
-        function openTab(tabName) {
-            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-            document.getElementById(tabName).classList.add('active');
-            event.target.classList.add('active');
+        let stars = parseInt(localStorage.getItem('kidStars')) || 0;
+        document.getElementById('star-count').innerText = stars;
+
+        function addStars(amount) {
+            stars += amount;
+            localStorage.setItem('kidStars', stars);
+            document.getElementById('star-count').innerText = stars;
+            if(tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
         }
 
-        // आसान मैथ्स गेम का लॉजिक
-        let num1 = 5, num2 = 3;
-        function newQuestion() {
-            num1 = Math.floor(Math.random() * 10) + 1;
-            num2 = Math.floor(Math.random() * 10) + 1;
-            document.getElementById('question').innerText = `${num1} + ${num2} = ?`;
-            document.getElementById('answer').value = '';
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.content-sec').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
         }
 
-        function checkAnswer() {
-            let userAns = parseInt(document.getElementById('answer').value);
-            let res = document.getElementById('result');
-            if (userAns === (num1 + num2)) {
-                res.style.color = "green";
-                res.innerText = "🎉 शाबाश! बिल्कुल सही जवाब!";
-                setTimeout(() => { res.innerText = ""; newQuestion(); }, 1500);
+        function openNote(url) {
+            if (tg && tg.openLink) {
+                tg.openLink(url);
             } else {
-                res.style.color = "red";
-                res.innerText = "❌ गलत जवाब, फिर से कोशिश करें!";
+                window.open(url, '_blank');
             }
         }
-    </script>
 
-</body>
-</html>
+        // --- GAME 1: MEMORY MATCH ---
+        const animals = ['🦁', '🐘', '🐼', '🐸', '🦁', '🐘', '🐼', '🐸'];
+        let flippedCards = [];
+        let matchedCount = 0;
+
+        function initMemoryGame() {
+            const board = document.getElementById('mem-board');
+            board.innerHTML = '';
+            flippedCards = []; matchedCount = 0;
+            let shuffled = [...animals].sort(() => 0.5 - Math.random());
+            shuffled.forEach((emoji) => {
+                let card = document.createElement('div');
+                card.className = 'mem-card';
+                card.dataset.emoji = emoji;
+                card.innerText = emoji;
+                card.onclick = () => flipCard(card);
+                board.appendChild(card);
+            });
+        }
+
+        function flipCard(card) {
+            if (flippedCards.length < 2 && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
+                card.classList.add('flipped');
+                flippedCards.push(card);
+                if (flippedCards.length === 2) {
+                    setTimeout(checkMatch, 600);
+                }
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.emoji === c2.dataset.emoji) {
+                c1.classList.add('matched'); c2.classList.add('matched');
+                matchedCount += 2;
+                if (matchedCount === animals.length) {
+                    addStars(10);
+                    alert("🎉 Awesome! You matched all pairs! +10 Stars!");
+                }
+            } else {
+                c1.classList.remove('flipped'); c2.classList.remove('flipped');
+            }
+            flippedCards = [];
+        }
+
+        
