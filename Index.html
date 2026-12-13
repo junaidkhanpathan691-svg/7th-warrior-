@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Fun & Study App</title>
+    <!-- Telegram Web App Script -->
+    <script src="https://telegram.org"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: var(--tg-theme-bg-color, #f0f4f8);
+            color: var(--tg-theme-text-color, #333);
+        }
+        .header {
+            text-align: center;
+            background: #ff9800;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #e0e0e0;
+            color: #333;
+        }
+        .tab-btn.active {
+            background: #2196F3;
+            color: white;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.08);
+            color: #333;
+        }
+        .btn {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        input {
+            width: 90%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2>🎈 बच्चों की पाठशाला और खेल 🎈</h2>
+        <p id="welcome-msg">स्वागत है!</p>
+    </div>
+
+    <!-- नेविगेशन टैब्स -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('notes')">📚 नोट्स (Notes)</button>
+        <button class="tab-btn" onclick="openTab('games')">🎮 गेम्स (Games)</button>
+    </div>
+
+    <!-- नोट्स सेक्शन -->
+    <div id="notes" class="section active">
+        <div class="card">
+            <h3>🍎 हिंदी वर्णमाला और फल</h3>
+            <p><b>अ</b> - अनार (Pomegranate)<br><b>आ</b> - आम (Mango)<br><b>इ</b> - इमली (Tamarind)</p>
+        </div>
+
+        <div class="card">
+            <h3>🔢 1 से 5 तक गिनती (Counting)</h3>
+            <p>1 - One (एक)<br>2 - Two (दो)<br>3 - Three (तीन)<br>4 - Four (चार)<br>5 - Five (पाँच)</p>
+        </div>
+
+        <div class="card">
+            <h3>📄 पीडीएफ नोट्स डाउनलोड करें</h3>
+            <p>यहाँ आप अपने Google Drive के नोट्स का लिंक डाल सकते हैं।</p>
+            <button class="btn" onclick="window.open('https://google.com', '_blank')">नोट्स खोलें</button>
+        </div>
+    </div>
+
+    <!-- गेम्स सेक्शन -->
+    <div id="games" class="section">
+        <div class="card">
+            <h3>➕ गणित का खेल (Math Quiz)</h3>
+            <p id="question" style="font-size: 20px; font-weight: bold;">5 + 3 = ?</p>
+            <input type="number" id="answer" placeholder="अपना जवाब लिखें">
+            <button class="btn" onclick="checkAnswer()">जवाब चेक करें</button>
+            <p id="result" style="font-weight: bold; margin-top: 10px;"></p>
+        </div>
+    </div>
+
+    <script>
+        // Telegram Mini App को इनिशियलाइज़ करना
+        let tg = window.Telegram.WebApp;
+        tg.expand(); // ऐप को फुल स्क्रीन में खोलना
+
+        // यूज़र का नाम दिखाना (यदि उपलब्ध हो)
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            document.getElementById('welcome-msg').innerText = "नमस्ते, " + tg.initDataUnsafe.user.first_name + "!";
+        }
+
+        // टैब बदलने का फंक्शन
+        function openTab(tabName) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // आसान मैथ्स गेम का लॉजिक
+        let num1 = 5, num2 = 3;
+        function newQuestion() {
+            num1 = Math.floor(Math.random() * 10) + 1;
+            num2 = Math.floor(Math.random() * 10) + 1;
+            document.getElementById('question').innerText = `${num1} + ${num2} = ?`;
+            document.getElementById('answer').value = '';
+        }
+
+        function checkAnswer() {
+            let userAns = parseInt(document.getElementById('answer').value);
+            let res = document.getElementById('result');
+            if (userAns === (num1 + num2)) {
+                res.style.color = "green";
+                res.innerText = "🎉 शाबाश! बिल्कुल सही जवाब!";
+                setTimeout(() => { res.innerText = ""; newQuestion(); }, 1500);
+            } else {
+                res.style.color = "red";
+                res.innerText = "❌ गलत जवाब, फिर से कोशिश करें!";
+            }
+        }
+    </script>
+
+</body>
+</html>
